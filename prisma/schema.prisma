@@ -1,0 +1,190 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Company {
+  id                String   @id @default(cuid())
+  name_ar           String
+  name_en           String
+  base_currency     String   @default("USD")
+  fiscal_year_start DateTime
+  created_at        DateTime @default(now())
+  
+  users          User[]
+  accounts       Account[]
+  journal_entries JournalEntry[]
+  customers      Customer[]
+  invoices       Invoice[]
+  documents      Document[]
+  
+  @@map("companies")
+}
+
+model User {
+  id         String   @id @default(cuid())
+  company_id String
+  email      String
+  password_hash String
+  full_name  String
+  role       String   @default("USER") // تغيير من UserRole إلى String
+  is_active  Boolean  @default(true)
+  created_at DateTime @default(now())
+  
+  company Company @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  uploaded_documents Document[]
+  
+  @@unique([company_id, email])
+  @@map("users")
+}
+
+model Customer {
+  id          String   @id @default(cuid())
+  company_id  String
+  name_ar     String
+  name_en     String
+  tax_number  String?
+  email       String?
+  phone       String?
+  address     String?
+  account_number String
+  currency    String   @default("USD")
+  status      String   @default("ACTIVE") // تغيير من CustomerStatus إلى String
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+  
+  company  Company  @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  invoices Invoice[]
+  documents Document[]
+  
+  @@unique([company_id, account_number])
+  @@map("customers")
+}
+
+model Invoice {
+  id              String   @id @default(cuid())
+  company_id      String
+  customer_id     String
+  invoice_number  String
+  amount          Float
+  currency        String   @default("USD")
+  status          String   @default("DRAFT") // تغيير من InvoiceStatus إلى String
+  issue_date      DateTime
+  due_date        DateTime
+  notes           String?
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+  
+  company  Company  @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  customer Customer @relation(fields: [customer_id], references: [id], onDelete: Cascade)
+  documents Document[]
+  
+  @@unique([company_id, invoice_number])
+  @@map("invoices")
+}
+
+model Document {
+  id           String   @id @default(cuid())
+  company_id   String
+  uploaded_by  String
+  
+  // العلاقات الاختيارية
+  customer_id        String?
+  invoice_id         String?
+  journal_entry_id   String?
+  
+  // معلومات الملف
+  file_name    String
+  file_size    Int
+  mime_type    String
+  file_extension String
+  
+  // التخزين - نظام الملفات المحلي لـ SQLite
+  file_path    String  @unique
+  storage_type String  @default("LOCAL") // تغيير من StorageType إلى String
+  
+  // التصنيف
+  category     String  // تغيير من DocumentCategory إلى String
+  tags         String
+  description  String?
+  
+  // الأمان
+  access_level String  @default("PRIVATE") // تغيير من AccessLevel إلى String
+  is_encrypted Boolean @default(false)
+  
+  // التحقق من السلامة
+  file_hash    String
+  
+  // التواريخ
+  uploaded_at  DateTime @default(now())
+  last_accessed_at DateTime?
+  expires_at   DateTime?
+  
+  // العلاقات
+  company Company @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  customer Customer? @relation(fields: [customer_id], references: [id], onDelete: Cascade)
+  invoice Invoice? @relation(fields: [invoice_id], references: [id], onDelete: Cascade)
+  journal_entry JournalEntry? @relation(fields: [journal_entry_id], references: [id], onDelete: Cascade)
+  uploaded_by_user User @relation(fields: [uploaded_by], references: [id], onDelete: Cascade)
+  
+  @@map("documents")
+}
+
+model Account {
+  id           String   @id @default(cuid())
+  company_id   String
+  code         String
+  name_ar      String
+  name_en      String
+  type         String   // تغيير من AccountType إلى String
+  normal_balance String // تغيير من NormalBalance إلى String
+  parent_id    String?
+  level        Int
+  is_active    Boolean  @default(true)
+  created_at   DateTime @default(now())
+  
+  company Company @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  journal_lines JournalLine[]
+  
+  @@unique([company_id, code])
+  @@map("accounts")
+}
+
+model JournalEntry {
+  id           String   @id @default(cuid())
+  company_id   String
+  entry_number String
+  entry_date   DateTime
+  description  String
+  is_posted    Boolean  @default(false)
+  posted_at    DateTime?
+  created_at   DateTime @default(now())
+  
+  company Company @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  lines   JournalLine[]
+  documents Document[]
+  
+  @@map("journal_entries")
+}
+
+model JournalLine {
+  id               String   @id @default(cuid())
+  journal_entry_id String
+  account_id       String
+  debit            Float    @default(0)
+  credit           Float    @default(0)
+  description      String
+  created_at       DateTime @default(now())
+  
+  journal_entry JournalEntry @relation(fields: [journal_entry_id], references: [id], onDelete: Cascade)
+  account       Account      @relation(fields: [account_id], references: [id], onDelete: Cascade)
+  
+  @@map("journal_lines")
+}
+
+// إزالة كل الـ Enums نهائياً

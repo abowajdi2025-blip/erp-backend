@@ -1,0 +1,65 @@
+// src/types/enums.ts
+export enum UserRole {
+  SUPER_ADMIN = 'SUPER_ADMIN',
+  ADMIN = 'ADMIN',
+  ACCOUNTANT = 'ACCOUNTANT',
+  USER = 'USER',
+  VIEWER = 'VIEWER'
+}
+
+export enum CustomerStatus {
+  ACTIVE = 'ACTIVE',
+  INACTIVE = 'INACTIVE',
+  SUSPENDED = 'SUSPENDED'
+}
+
+export enum InvoiceStatus {
+  DRAFT = 'DRAFT',
+  SENT = 'SENT',
+  PAID = 'PAID',
+  OVERDUE = 'OVERDUE',
+  CANCELLED = 'CANCELLED',
+  PARTIALLY_PAID = 'PARTIALLY_PAID'
+}
+
+export enum DocumentCategory {
+  FINANCIAL_STATEMENTS = 'FINANCIAL_STATEMENTS',
+  TAX_DOCUMENTS = 'TAX_DOCUMENTS',
+  INVOICES = 'INVOICES',
+  CONTRACTS = 'CONTRACTS',
+  LICENSES = 'LICENSES',
+  IDENTIFICATION = 'IDENTIFICATION',
+  BANK_DOCUMENTS = 'BANK_DOCUMENTS',
+  LEGAL_DOCUMENTS = 'LEGAL_DOCUMENTS',
+  AUDIT_REPORTS = 'AUDIT_REPORTS',
+  RECEIPTS = 'RECEIPTS',
+  PAYMENT_PROOFS = 'PAYMENT_PROOFS',
+  OTHER = 'OTHER'
+}
+
+export enum AccessLevel {
+  PUBLIC = 'PUBLIC',
+  INTERNAL = 'INTERNAL',
+  CONFIDENTIAL = 'CONFIDENTIAL',
+  PRIVATE = 'PRIVATE'
+}
+
+export enum StorageType {
+  LOCAL = 'LOCAL',
+  S3 = 'S3',
+  AZURE = 'AZURE',
+  GOOGLE_CLOUD = 'GOOGLE_CLOUD'
+}
+
+export enum AccountType {
+  ASSET = 'ASSET',
+  LIABILITY = 'LIABILITY',
+  EQUITY = 'EQUITY',
+  REVENUE = 'REVENUE',
+  EXPENSE = 'EXPENSE'
+}
+
+export enum NormalBalance {
+  DEBIT = 'DEBIT',
+  CREDIT = 'CREDIT'
+}
